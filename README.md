@@ -7,7 +7,10 @@
 - 数据库：MySQL 5.7容器化部署
 
 ## 快速启动指南
-
+### 0.一键启动
+```bash
+sh start-all.sh
+```
 ### 1. 启动后端
 ```bash
 cd backend
@@ -295,3 +298,6 @@ data-management-platform/
 - **参数**: 
   - `id`: 部门ID
 - **响应**: 204 No Content
+
+### web 
+<img width="3654" height="1796" alt="image" src="https://github.com/user-attachments/assets/46089697-715a-4472-bf76-fa826c5eb246" />
