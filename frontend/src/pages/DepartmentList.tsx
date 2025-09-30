@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Table, Button, Space, Input, Modal, message } from 'antd';
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { Department, DepartmentListResponse } from '../types/department';
+import { Department } from '../types/department';
 import { getDepartments, deleteDepartment } from '../services/departmentService';
 import { Link } from 'react-router-dom';
 
@@ -15,7 +15,7 @@ const DepartmentList: React.FC = () => {
     total: 0,
   });
 
-  const fetchDepartments = async (page: number = 1, pageSize: number = 10) => {
+  const fetchDepartments = useCallback(async (page: number = 1, pageSize: number = 10) => {
     setLoading(true);
     try {
       const response = await getDepartments(
@@ -34,11 +34,11 @@ const DepartmentList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchText]);
 
   useEffect(() => {
     fetchDepartments();
-  }, [searchText]);
+  }, [searchText, fetchDepartments]);
 
   const handleDelete = (id: number) => {
     Modal.confirm({
@@ -134,6 +134,9 @@ const DepartmentList: React.FC = () => {
         }}
         onChange={(pagination) => {
           fetchDepartments(pagination.current, pagination.pageSize);
+        }}
+        locale={{
+          emptyText: '暂无部门数据'
         }}
       />
     </div>

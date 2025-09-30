@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Form, Input, Button, message, Card, Spin } from 'antd';
+import React, { useEffect, useState, useMemo } from 'react';
+import { debounce } from 'lodash';
+import { Form, Input, Button, message, Card, Spin, Space } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { 
   getDepartmentById, 
@@ -15,14 +16,7 @@ const DepartmentForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  useEffect(() => {
-    if (id) {
-      setIsEditMode(true);
-      fetchDepartment(Number(id));
-    }
-  }, [id]);
-
-  const fetchDepartment = async (id: number) => {
+  const fetchDepartment = React.useCallback(async (id: number) => {
     setLoading(true);
     try {
       const department = await getDepartmentById(id);
@@ -33,9 +27,16 @@ const DepartmentForm: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [form, navigate]);
 
-  const onFinish = async (values: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>) => {
+  useEffect(() => {
+    if (id) {
+      setIsEditMode(true);
+      fetchDepartment(Number(id));
+    }
+  }, [id, fetchDepartment]);
+
+  const onFinish = useMemo(() => debounce(async (values: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>) => {
     setLoading(true);
     try {
       if (isEditMode && id) {
@@ -51,7 +52,7 @@ const DepartmentForm: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, 500), [isEditMode, id, navigate]);
 
   return (
     <Card 

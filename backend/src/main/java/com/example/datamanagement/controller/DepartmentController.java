@@ -8,13 +8,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 
 @RestController
-@RequestMapping("/api/departments")
+@RequestMapping(value = "/api/departments", produces = MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8")
 @RequiredArgsConstructor
 @Slf4j
 public class DepartmentController {
@@ -34,21 +35,27 @@ public class DepartmentController {
             departments = departmentService.getAllDepartments(pageable);
         }
         
-        return ResponseEntity.ok(departments);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(departments);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Department> getDepartmentById(@PathVariable Long id) {
         log.info("根据ID获取部门：{}", id);
         Department department = departmentService.getDepartmentById(id);
-        return ResponseEntity.ok(department);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(department);
     }
 
     @PostMapping
     public ResponseEntity<Department> createDepartment(@Valid @RequestBody Department department) {
         log.info("创建新部门：{}", department);
         Department createdDepartment = departmentService.createDepartment(department);
-        return new ResponseEntity<>(createdDepartment, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(createdDepartment);
     }
 
     @PutMapping("/{id}")
@@ -57,7 +64,9 @@ public class DepartmentController {
             @Valid @RequestBody Department departmentDetails) {
         log.info("更新部门，ID：{}，详情：{}", id, departmentDetails);
         Department updatedDepartment = departmentService.updateDepartment(id, departmentDetails);
-        return ResponseEntity.ok(updatedDepartment);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(updatedDepartment);
     }
 
     @DeleteMapping("/{id}")

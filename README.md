@@ -1,5 +1,82 @@
 # 数据管理平台
 
+## 项目概述
+一个完整的部门数据管理系统，包含：
+- 后端：Spring Boot RESTful API
+- 前端：React TypeScript界面
+- 数据库：MySQL 5.7容器化部署
+
+## 快速启动指南
+
+### 1. 启动后端
+```bash
+cd backend
+./start-mysql.sh  # 启动MySQL容器
+./init-db.sh      # 初始化数据库
+./start.sh        # 启动Spring Boot应用
+```
+
+### 2. 启动前端
+```bash
+cd frontend
+npm install
+npm start
+```
+
+## 访问地址
+- 前端界面: http://localhost:5700
+- 后端API: http://localhost:5800/api/departments
+
+## 部署说明
+
+### 生产环境要求
+- JDK 17+
+- Docker 20.10+
+- Node.js 16+
+- MySQL 5.7+
+
+### 后端部署
+1. 构建JAR包：
+```bash
+cd backend
+./mvnw clean package
+```
+
+2. 配置生产环境：
+```bash
+cp src/main/resources/application.yml src/main/resources/application-prod.yml
+# 修改数据库连接等配置
+```
+
+3. 启动服务：
+```bash
+java -jar target/datamanagement-*.jar --spring.profiles.active=prod
+```
+
+### 前端部署
+1. 构建生产包：
+```bash
+cd frontend
+npm run build
+```
+
+2. 使用Nginx部署：
+```nginx
+server {
+    listen 80;
+    server_name yourdomain.com;
+    
+    location / {
+        root /path/to/frontend/build;
+        try_files $uri $uri/ /index.html;
+    }
+    
+    location /api {
+        proxy_pass http://localhost:8080;
+    }
+}
+```
+
 这是一个前后端分离的数据管理平台，用于部门信息的管理和维护。
 
 ## 代码架构

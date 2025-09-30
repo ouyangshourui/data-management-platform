@@ -2,13 +2,17 @@
 
 # 等待MySQL服务启动
 echo "等待MySQL服务启动..."
-while ! docker exec some-mysql mysqladmin ping -h"localhost" --silent; do
+while ! docker exec data-management-mysql mysqladmin ping -h"localhost" --silent; do
     sleep 1
 done
 
+# 确保数据库使用UTF-8编码
+echo "设置数据库字符集..."
+docker exec -i data-management-mysql mysql -uroot -proot -e "ALTER DATABASE data_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
 # 执行SQL脚本初始化数据库
 echo "初始化数据库结构..."
-docker exec -i some-mysql mysql -uroot -proot data_management <<EOF
+docker exec -i data-management-mysql mysql -uroot -proot --default-character-set=utf8mb4 data_management <<EOF
 CREATE TABLE IF NOT EXISTS departments (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -18,19 +22,22 @@ CREATE TABLE IF NOT EXISTS departments (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 插入示例数据（如果表为空）
+-- 设置客户端连接字符集
+SET NAMES utf8mb4;
+
+-- Insert sample data (if table is empty)
 INSERT INTO departments (name, code, description)
 SELECT * FROM (
-    SELECT '研发部' AS name, 'RD001' AS code, '负责产品研发和技术创新' AS description UNION ALL
-    SELECT '市场部', 'MK001', '负责市场营销和品牌推广' UNION ALL
-    SELECT '销售部', 'SL001', '负责产品销售和客户关系维护' UNION ALL
-    SELECT '人力资源部', 'HR001', '负责人员招聘、培训和绩效管理' UNION ALL
-    SELECT '财务部', 'FN001', '负责财务管理和预算控制' UNION ALL
-    SELECT '行政部', 'AD001', '负责日常行政事务和后勤保障' UNION ALL
-    SELECT '客服部', 'CS001', '负责客户服务和售后支持' UNION ALL
-    SELECT '法务部', 'LG001', '负责法律事务和合规管理' UNION ALL
-    SELECT '质量控制部', 'QC001', '负责产品质量控制和品质保证' UNION ALL
-    SELECT '战略规划部', 'SP001', '负责企业战略规划和发展方向'
+    SELECT 'R&D Department' AS name, 'RD001' AS code, 'Responsible for product development and technological innovation' AS description UNION ALL
+    SELECT 'Marketing Department', 'MK001', 'Responsible for marketing and brand promotion' UNION ALL
+    SELECT 'Sales Department', 'SL001', 'Responsible for product sales and customer relationship management' UNION ALL
+    SELECT 'Human Resources', 'HR001', 'Responsible for recruitment, training and performance management' UNION ALL
+    SELECT 'Finance Department', 'FN001', 'Responsible for financial management and budget control' UNION ALL
+    SELECT 'Administration Department', 'AD001', 'Responsible for daily administrative affairs and logistics support' UNION ALL
+    SELECT 'Customer Service', 'CS001', 'Responsible for customer service and after-sales support' UNION ALL
+    SELECT 'Legal Department', 'LG001', 'Responsible for legal affairs and compliance management' UNION ALL
+    SELECT 'Quality Control', 'QC001', 'Responsible for product quality control and assurance' UNION ALL
+    SELECT 'Strategic Planning', 'SP001', 'Responsible for corporate strategy planning and development direction'
 ) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM departments);
 EOF

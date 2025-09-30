@@ -1,62 +1,39 @@
-# IDE files
+# IDE
 .idea/
 .vscode/
-*.iml
-*.iws
-*.ipr
-.project
-.classpath
-.settings/
+*.swp
 
-# OS specific files
-.DS_Store
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Compiled files
-*.class
-*.jar
-*.war
-*.ear
-*.zip
-*.tar.gz
-*.rar
+# Dependency directories
+node_modules/
 
 # Logs
+npm-debug.log*
 *.log
 logs/
 
-# Temporary files
-tmp/
-temp/
-*.tmp
-*.bak
-*.swp
-*~.nib
+# Database
+mysql_data/
 
-# Maven
+# Environment variables
+.env
+*.env.local
+
+# System files
+.DS_Store
+
+# Java
 target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
-dependency-reduced-pom.xml
-buildNumber.properties
-.mvn/timing.properties
+*.class
+*.jar
 
-# Gradle
-.gradle/
-build/
-!gradle/wrapper/gradle-wrapper.jar
+# Backend
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
 
-# Docker
-docker-data/
-
-# Application specific
-application-local.yml
-application-local.properties
-
-# Other
-*.orig
+# 保留以下前端文件（注释说明不忽略）
+# !frontend/src/
+# !frontend/public/
+# !frontend/package.json
+# !frontend/package-lock.json
+# !frontend/tsconfig.json
