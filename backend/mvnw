@@ -1,0 +1,20 @@
+#!/bin/sh
+
+# 使用指定路径的Maven
+MAVEN_PATH="/Users/ouyangshourui/maven/apache-maven-3.9.11/bin/mvn"
+
+# 检查Maven路径是否存在
+if [ -f "$MAVEN_PATH" ]; then
+    echo "使用指定路径的Maven: $MAVEN_PATH"
+    exec "$MAVEN_PATH" "$@"
+else
+    echo "指定的Maven路径不存在，尝试使用系统Maven"
+    # 尝试使用系统Maven
+    if command -v mvn >/dev/null 2>&1; then
+        echo "使用系统Maven"
+        exec mvn "$@"
+    else
+        echo "错误: 找不到Maven。请安装Maven或更正路径。"
+        exit 1
+    fi
+fi
